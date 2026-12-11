@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Phase Space Trajectory Analysis of a Chaotic Double Pendulum | Virtual Lab</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700&family=Raleway:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['\\(', '\\)']],
+        displayMath: [['$$', '$$'], ['\\[', '\\]']]
+      },
+      svg: { fontCache: 'global' }
+    };
+  </script>
+  <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+</head>
+<body>
+  <!-- White Header -->
+  <header class="site-header">
+    <div class="header-inner">
+      <button
+        id="hamburgerBtn"
+        class="hamburger-btn"
+        type="button"
+        aria-label="Toggle navigation menu"
+        aria-expanded="true"
+        aria-controls="sidebarNav"
+      >
+        <span class="hamburger-line"></span>
+        <span class="hamburger-line"></span>
+        <span class="hamburger-line"></span>
+      </button>
+
+      <a href="#aim" class="brand-logo" id="brandHomeLink">
+        <svg class="brand-icon" viewBox="0 0 40 40" width="38" height="38" aria-hidden="true">
+          <circle cx="20" cy="20" r="17" fill="#ffffff" stroke="#ff6600" stroke-width="2.2" />
+          <line x1="20" y1="7" x2="14" y2="20" stroke="#3e6389" stroke-width="2.4" stroke-linecap="round" />
+          <line x1="14" y1="20" x2="27" y2="28" stroke="#ff6600" stroke-width="2.4" stroke-linecap="round" />
+          <circle cx="20" cy="7" r="2.3" fill="#3e6389" />
+          <circle cx="14" cy="20" r="3.2" fill="#3e6389" />
+          <circle cx="27" cy="28" r="3.4" fill="#ff6600" />
+        </svg>
+        <span class="brand-text">Virtual <span class="brand-accent">Lab</span></span>
+      </a>
+
+      <div class="header-actions">
+        <button type="button" class="v-button" data-jump="simulation">Run Simulation</button>
+        <button type="button" class="v-button" data-jump="feedback">Feedback</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Thick Orange Bar -->
+  <div class="orange-bar" role="presentation"></div>
+
+  <!-- Blue Breadcrumb -->
+  <nav class="breadcrumb-bar" aria-label="Breadcrumb">
+    <div class="breadcrumb-inner">
+      <a href="#aim" class="breadcrumb-link" data-nav-target="aim">Physical Sciences</a>
+      <span class="breadcrumb-sep" aria-hidden="true">&rsaquo;</span>
+      <a href="#theory" class="breadcrumb-link" data-nav-target="theory">Classical Mechanics</a>
+      <span class="breadcrumb-sep" aria-hidden="true">&rsaquo;</span>
+      <a href="#simulation" class="breadcrumb-link" data-nav-target="simulation">Experiments</a>
+    </div>
+  </nav>
+
+  <!-- Main Shell -->
+  <div class="layout-shell" id="layoutShell">
+    <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+    <!-- Left Sidebar -->
+    <aside class="sidebar" id="sidebarNav" aria-label="Experiment sections">
+      <div class="sidebar-mobile-header">
+        <span>Experiment Menu</span>
+        <button type="button" id="sidebarCloseBtn" class="sidebar-close-btn" aria-label="Close navigation menu">&times;</button>
+      </div>
+      <ul class="nav-list">
+        <li><button type="button" class="nav-item active" data-section="aim">Aim</button></li>
+        <li><button type="button" class="nav-item" data-section="theory">Theory</button></li>
+        <li><button type="button" class="nav-item" data-section="pretest">Pretest</button></li>
+        <li><button type="button" class="nav-item" data-section="procedure">Procedure</button></li>
+        <li><button type="button" class="nav-item" data-section="simulation">Simulation</button></li>
+        <li><button type="button" class="nav-item" data-section="posttest">Posttest</button></li>
+        <li><button type="button" class="nav-item" data-section="references">References</button></li>
+        <li><button type="button" class="nav-item" data-section="feedback">Feedback</button></li>
+      </ul>
+    </aside>
+
+    <!-- Content Area -->
+    <main class="content-area" id="mainContent">
+      <h1 class="content-title" id="pageTitle">Phase Space Trajectory Analysis of a Chaotic Double Pendulum</h1>
+      <hr class="title-divider" />
+
+      <!-- AIM SECTION -->
+      <section class="tab-section active" id="section-aim" data-title="Aim">
+        <h2 class="section-heading">Aim</h2>
+        <p class="lead-text">
+          To study the phase space trajectories and chaotic behaviour of a double pendulum.
+        </p>
+
+        <div class="info-card">
+          <h3>Learning Objectives</h3>
+          <ul class="clean-list">
+            <li>Formulate the equations of motion of a planar undamped double pendulum using the Euler&ndash;Lagrange formalism in generalized coordinates \((\theta_1, \theta_2)\).</li>
+            <li>Compare regular (quasi-periodic / small-amplitude) oscillations with chaotic (large-amplitude) motion in configuration space \((\theta_1, \theta_2)\) and phase space \((\theta_i, \omega_i)\).</li>
+            <li>Verify energy conservation \(E = T + V\) under fourth-order Runge&ndash;Kutta (RK4) numerical integration with time step \(\Delta t = 0.001\text{ s}\).</li>
+            <li>Demonstrate sensitive dependence on initial conditions by tracking a twin pendulum perturbed by \(\delta\theta_1(0) = 0.001\text{ rad}\) and estimating the largest Lyapunov exponent \(\lambda_{\max}\).</li>
+          </ul>
+        </div>
+
+        <div class="quick-start-strip">
+          <span>Ready to explore the dynamics interactively?</span>
+          <button type="button" class="btn btn-primary" data-jump="simulation">Launch Simulation &rarr;</button>
+        </div>
+      </section>
+
+      <!-- THEORY SECTION -->
+      <section class="tab-section" id="section-theory" data-title="Theory">
+        <h2 class="section-heading">Theory</h2>
+
+        <h3>1. System Description &amp; Generalized Coordinates</h3>
+        <p>
+          Consider a planar double pendulum consisting of two point masses \(m_1\) and \(m_2\) suspended by massless, rigid rods of lengths \(L_1\) and \(L_2\) in a uniform gravitational field \(g\), with zero friction or air resistance. The configuration of the system is completely specified by two independent <strong>generalized coordinates</strong>: the angles \(\theta_1\) and \(\theta_2\) measured counterclockwise from the downward vertical.
+        </p>
+
+        <div class="diagram-grid">
+          <figure class="theory-figure">
+            <svg viewBox="0 0 360 280" class="theory-svg" role="img" aria-label="Double pendulum generalized coordinates diagram">
+              <defs>
+                <marker id="arrowBlue" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+                  <path d="M0,0 L0,6 L7,3 z" fill="#0f3b66" />
+                </marker>
+                <marker id="arrowOrange" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+                  <path d="M0,0 L0,6 L7,3 z" fill="#f36f21" />
+                </marker>
+              </defs>
+              <!-- Ceiling support -->
+              <line x1="120" y1="24" x2="240" y2="24" stroke="#374151" stroke-width="3" />
+              <line x1="130" y1="24" x2="138" y2="14" stroke="#6b7280" stroke-width="1.5" />
+              <line x1="150" y1="24" x2="158" y2="14" stroke="#6b7280" stroke-width="1.5" />
+              <line x1="170" y1="24" x2="178" y2="14" stroke="#6b7280" stroke-width="1.5" />
+              <line x1="190" y1="24" x2="198" y2="14" stroke="#6b7280" stroke-width="1.5" />
+              <line x1="210" y1="24" x2="218" y2="14" stroke="#6b7280" stroke-width="1.5" />
+              <line x1="230" y1="24" x2="238" y2="14" stroke="#6b7280" stroke-width="1.5" />
+
+              <!-- Vertical dashed reference lines -->
+              <line x1="180" y1="24" x2="180" y2="155" stroke="#9ca3af" stroke-width="1.5" stroke-dasharray="5,4" />
+              <line x1="228" y1="128" x2="228" y2="255" stroke="#9ca3af" stroke-width="1.5" stroke-dasharray="5,4" />
+
+              <!-- Angle arcs -->
+              <path d="M 180 72 A 48 48 0 0 0 200 68" fill="none" stroke="#0f3b66" stroke-width="1.8" marker-end="url(#arrowBlue)" />
+              <text x="193" y="88" font-size="14" fill="#0f3b66" font-weight="600">&theta;&#8321;</text>
+
+              <path d="M 228 175 A 47 47 0 0 0 259 162" fill="none" stroke="#f36f21" stroke-width="1.8" marker-end="url(#arrowOrange)" />
+              <text x="247" y="187" font-size="14" fill="#f36f21" font-weight="600">&theta;&#8322;</text>
+
+              <!-- Rod 1 and Rod 2 -->
+              <line x1="180" y1="24" x2="228" y2="128" stroke="#0f3b66" stroke-width="3" />
+              <line x1="228" y1="128" x2="292" y2="216" stroke="#f36f21" stroke-width="3" />
+
+              <!-- Pivot and masses -->
+              <circle cx="180" cy="24" r="4.5" fill="#111827" />
+              <circle cx="228" cy="128" r="10" fill="#0f3b66" />
+              <circle cx="292" cy="216" r="12" fill="#f36f21" />
+
+              <!-- Labels -->
+              <text x="212" y="75" font-size="13" fill="#111827" font-weight="600">L&#8321;</text>
+              <text x="271" y="168" font-size="13" fill="#111827" font-weight="600">L&#8322;</text>
+              <text x="242" y="132" font-size="13" fill="#0f3b66" font-weight="700">m&#8321;</text>
+              <text x="308" y="220" font-size="13" fill="#f36f21" font-weight="700">m&#8322;</text>
+
+              <!-- Gravity indicator -->
+              <line x1="62" y1="70" x2="62" y2="128" stroke="#374151" stroke-width="2" marker-end="url(#arrowBlue)" />
+              <text x="70" y="105" font-size="14" fill="#374151" font-weight="600">g</text>
+            </svg>
+            <figcaption>Figure 1: Generalized coordinates \(\theta_1, \theta_2\) measured from the downward vertical.</figcaption>
+          </figure>
+
+          <figure class="theory-figure">
+            <svg viewBox="0 0 360 280" class="theory-svg" role="img" aria-label="Phase space divergence diagram">
+              <!-- Axes -->
+              <line x1="46" y1="236" x2="332" y2="236" stroke="#374151" stroke-width="1.8" />
+              <line x1="46" y1="236" x2="46" y2="28" stroke="#374151" stroke-width="1.8" />
+              <text x="315" y="254" font-size="13" fill="#111827">t</text>
+              <text x="12" y="38" font-size="13" fill="#111827">ln(&delta;/&delta;&#8320;)</text>
+
+              <!-- Divergence curve -->
+              <path d="M 54 222 Q 125 182 215 92 L 250 64 Q 285 52 324 55" fill="none" stroke="#0f3b66" stroke-width="2.6" />
+              <!-- Linear Lyapunov slope fit -->
+              <line x1="54" y1="224" x2="246" y2="62" stroke="#f36f21" stroke-width="2" stroke-dasharray="6,4" />
+              <!-- Saturation dashed guide -->
+              <line x1="215" y1="54" x2="328" y2="54" stroke="#6b7280" stroke-width="1.2" stroke-dasharray="4,4" />
+
+              <text x="118" y="122" font-size="12.5" fill="#f36f21" font-weight="700">Slope &approx; &lambda;&#8336;&#8336;&#8339; &gt; 0</text>
+              <text x="235" y="44" font-size="11.5" fill="#4b5563">Saturation bound</text>
+              <text x="64" y="212" font-size="11.5" fill="#0f3b66">&delta;&#8320; = 0.001 rad</text>
+            </svg>
+            <figcaption>Figure 2: Exponential divergence of nearby trajectories \(\delta(t) \sim \delta_0 e^{\lambda_{\max} t}\) in the chaotic regime.</figcaption>
+          </figure>
+        </div>
+
+        <p>
+          Taking the pivot as the origin \((0, 0)\), the Cartesian coordinates of the two masses are:
+        </p>
+        <div class="math-block">
+          $$x_1 = L_1 \sin\theta_1, \qquad y_1 = -L_1 \cos\theta_1$$
+          $$x_2 = L_1 \sin\theta_1 + L_2 \sin\theta_2, \qquad y_2 = -L_1 \cos\theta_1 - L_2 \cos\theta_2$$
+        </div>
+
+        <h3>2. Lagrangian Formulation</h3>
+        <p>
+          With angular velocities \(\omega_1 = \dot{\theta}_1\) and \(\omega_2 = \dot{\theta}_2\), the kinetic energy \(T = \frac{1}{2} m_1 (\dot{x}_1^2 + \dot{y}_1^2) + \frac{1}{2} m_2 (\dot{x}_2^2 + \dot{y}_2^2)\) evaluates to:
+        </p>
+        <div class="math-block">
+          $$T = \frac{1}{2}(m_1 + m_2) L_1^2 \omega_1^2 + \frac{1}{2} m_2 L_2^2 \omega_2^2 + m_2 L_1 L_2 \omega_1 \omega_2 \cos(\theta_1 - \theta_2)$$
+        </div>
+        <p>
+          Choosing the zero of gravitational potential energy at the lowest equilibrium configuration \((\theta_1 = 0, \theta_2 = 0)\) ensures \(V \ge 0\):
+        </p>
+        <div class="math-block">
+          $$V = (m_1 + m_2) g L_1 (1 - \cos\theta_1) + m_2 g L_2 (1 - \cos\theta_2)$$
+        </div>
+        <p>
+          The Lagrangian is \(\mathcal{L}(\theta_1, \theta_2, \omega_1, \omega_2) = T - V\), and the total mechanical energy \(E = T + V\) is a constant of motion because \(\mathcal{L}\) has no explicit time dependence and the system is conservative.
+        </p>
+
+        <h3>3. Coupled Equations of Motion</h3>
+        <p>
+          Applying the Euler&ndash;Lagrange equations \(\frac{d}{dt}\left(\frac{\partial \mathcal{L}}{\partial \dot{\theta}_i}\right) - \frac{\partial \mathcal{L}}{\partial \theta_i} = 0\) for \(i = 1, 2\) and solving for the angular accelerations yields:
+        </p>
+        <div class="math-block">
+          $$D = 2m_1 + m_2 - m_2 \cos(2\theta_1 - 2\theta_2)$$
+          $$\theta_1'' = \frac{-g(2m_1 + m_2)\sin\theta_1 - m_2 g \sin(\theta_1 - 2\theta_2) - 2\sin(\theta_1 - \theta_2)\,m_2\left(\omega_2^2 L_2 + \omega_1^2 L_1 \cos(\theta_1 - \theta_2)\right)}{L_1 D}$$
+          $$\theta_2'' = \frac{2\sin(\theta_1 - \theta_2)\left[\omega_1^2 L_1 (m_1 + m_2) + g(m_1 + m_2)\cos\theta_1 + \omega_2^2 L_2 m_2 \cos(\theta_1 - \theta_2)\right]}{L_2 D}$$
+        </div>
+
+        <h3>4. Phase Space &amp; Chaos</h3>
+        <p>
+          The state of the double pendulum at any instant is uniquely represented by a point in a <strong>4-dimensional phase space</strong>:
+          \(\mathbf{z}(t) = (\theta_1, \omega_1, \theta_2, \omega_2) \in \mathbb{R}^4\).
+          Because energy is conserved, every trajectory is confined to a 3-dimensional constant-energy hypersurface \(E(\mathbf{z}) = E_0\).
+        </p>
+        <ul class="clean-list">
+          <li><strong>Regular Regime (Small Angles):</strong> For small initial angles, \(\sin\theta \approx \theta\) linearizes the dynamics into two coupled normal modes. Phase projections \((\theta_i, \omega_i)\) form closed ellipses or bounded toroidal bands.</li>
+          <li><strong>Chaotic Regime (Large Angles):</strong> Nonlinear coupling terms become strong, invariant KAM tori break down, and trajectories wander erratically through the accessible phase space without repeating.</li>
+        </ul>
+
+        <h3>5. Sensitivity to Initial Conditions &amp; Lyapunov Exponent</h3>
+        <p>
+          A hallmark of deterministic chaos is <strong>exponential sensitivity to initial conditions</strong>. If we launch two nearly identical systems separated initially by \(\delta_0 = \|\mathbf{z}'(0) - \mathbf{z}(0)\| = 0.001\text{ rad}\), their phase-space distance \(\delta(t)\) grows exponentially over time before hitting geometric bounds:
+        </p>
+        <div class="math-block">
+          $$\delta(t) \approx \delta_0 e^{\lambda_{\max} t} \implies \ln\left(\frac{\delta(t)}{\delta_0}\right) \approx \lambda_{\max} t$$
+        </div>
+        <p>
+          Here \(\lambda_{\max}\) is the <strong>largest Lyapunov exponent</strong>. When \(\lambda_{\max} \le 0\), trajectories remain close or oscillate quasi-periodically (regular motion). When \(\lambda_{\max} &gt; 0\), the system is chaotic and long-term prediction becomes impossible beyond the Lyapunov time \(\tau_\lambda \sim 1/\lambda_{\max}\).
+        </p>
+      </section>
+
+      <!-- PRETEST SECTION -->
+      <section class="tab-section" id="section-pretest" data-title="Pretest">
+        <h2 class="section-heading">Pretest</h2>
+        <p class="section-intro">Answer all 8 multiple-choice questions before running the simulation, then submit to check your conceptual readiness.</p>
+        <div id="pretestContainer"></div>
+      </section>
+
+      <!-- PROCEDURE SECTION -->
+      <section class="tab-section" id="section-procedure" data-title="Procedure">
+        <h2 class="section-heading">Procedure</h2>
+        <ol class="procedure-list">
+          <li>
+            <strong>Open the Simulation Tab:</strong> Select <em>Simulation</em> from the left navigation sidebar to access the interactive double pendulum workbench.
+          </li>
+          <li>
+            <strong>Start with the Regular Preset:</strong> Click the <em>Small Angle (Regular)</em> preset button (e.g., \(\theta_1(0) = 10^\circ, \theta_2(0) = 10^\circ\)). Click <strong>Start</strong> and observe the synchronized motion, closed elliptical phase portraits in \(\theta_1\text{ vs }\omega_1\) and \(\theta_2\text{ vs }\omega_2\), and near-zero Lyapunov growth.
+          </li>
+          <li>
+            <strong>Explore the Medium-Energy Regime:</strong> Click <strong>Reset</strong>, select the <em>Medium</em> preset, and press <strong>Start</strong>. Notice quasi-periodic Lissajous-like patterns in the \(\theta_1\text{ vs }\theta_2\) configuration plot.
+          </li>
+          <li>
+            <strong>Investigate Deterministic Chaos:</strong> Click <strong>Reset</strong> and choose the <em>Large Angle (Chaotic)</em> preset. Click <strong>Start</strong> and watch both the primary pendulum (blue) and the perturbed twin pendulum (orange, offset by \(0.001\text{ rad}\) in \(\theta_1(0)\)).
+          </li>
+          <li>
+            <strong>Observe Trajectory Divergence:</strong> Track how the two pendulums initially overlap and then diverge sharply after a few oscillations. Inspect the <em>Log Separation vs Time</em> plot and record the estimated largest Lyapunov exponent \(\lambda_{\max}\).
+          </li>
+          <li>
+            <strong>Verify Numerical Accuracy (RK4):</strong> Monitor the <em>Total Energy</em> plot and the live <em>Energy Drift (%)</em> indicator. Confirm that with RK4 integration at \(\Delta t = 0.001\text{ s}\), the energy drift remains well below \(1\%\).
+          </li>
+          <li>
+            <strong>Vary Physical Parameters:</strong> Adjust the sliders for \(m_1, m_2, L_1, L_2, g\), initial angles, initial angular velocities, and playback speed. Use <strong>Pause</strong> and <strong>Reset</strong> as needed to compare different initial states.
+          </li>
+          <li>
+            <strong>Export Results:</strong> Click <strong>Download Graphs (PNG)</strong> to save a snapshot of all live plots for your lab report, and <strong>Download Data (CSV)</strong> to export the time-series trajectories and energies for external analysis.
+          </li>
+        </ol>
+      </section>
+
+      <!-- SIMULATION SECTION -->
+      <section class="tab-section" id="section-simulation" data-title="Simulation">
+        <h2 class="section-heading">Simulation</h2>
+
+        <!-- Preset & Action Toolbar -->
+        <div class="sim-toolbar">
+          <div class="preset-group" role="group" aria-label="Initial condition presets">
+            <span class="toolbar-label">Presets:</span>
+            <button type="button" class="btn btn-preset active" id="presetRegular" data-preset="regular">Small Angle (Regular)</button>
+            <button type="button" class="btn btn-preset" id="presetMedium" data-preset="medium">Medium</button>
+            <button type="button" class="btn btn-preset" id="presetChaotic" data-preset="chaotic">Large Angle (Chaotic)</button>
+          </div>
+
+          <div class="action-group">
+            <button type="button" class="btn btn-start" id="btnStart">Start</button>
+            <button type="button" class="btn btn-pause" id="btnPause" disabled>Pause</button>
+            <button type="button" class="btn btn-reset" id="btnReset">Reset</button>
+          </div>
+        </div>
+
+        <!-- Live Telemetry Strip -->
+        <div class="telemetry-strip" id="telemetryStrip">
+          <div class="metric-pill">
+            <span class="metric-label">Time (t)</span>
+            <span class="metric-value" id="valTime">0.000 s</span>
+          </div>
+          <div class="metric-pill">
+            <span class="metric-label">Total Energy (E)</span>
+            <span class="metric-value" id="valEnergy">0.0000 J</span>
+          </div>
+          <div class="metric-pill">
+            <span class="metric-label">Energy Drift</span>
+            <span class="metric-value drift-ok" id="valDrift">0.0000%</span>
+          </div>
+          <div class="metric-pill">
+            <span class="metric-label">Est. &lambda;<sub>max</sub></span>
+            <span class="metric-value" id="valLyapunov">0.000 s<sup>&minus;1</sup></span>
+          </div>
+          <div class="metric-pill">
+            <span class="metric-label">Shadow Offset</span>
+            <span class="metric-value">+0.001 rad</span>
+          </div>
+        </div>
+
+        <!-- Top Simulation Grid: Canvas + Sliders -->
+        <div class="sim-top-grid">
+          <div class="pendulum-card">
+            <div class="card-header">
+              <h3>Double Pendulum Motion &amp; 0.001 rad Twin</h3>
+              <label class="toggle-inline">
+                <input type="checkbox" id="toggleTwin" checked />
+                <span>Show twin (+0.001 rad)</span>
+              </label>
+            </div>
+            <div class="canvas-wrap">
+              <canvas id="pendulumCanvas" width="540" height="420"></canvas>
+            </div>
+            <div class="canvas-legend">
+              <span><i class="dot dot-primary"></i> Primary Pendulum</span>
+              <span><i class="dot dot-twin"></i> Perturbed Twin (&theta;<sub>1</sub> + 0.001 rad)</span>
+              <span><i class="dot dot-trail"></i> Bob-2 Trail</span>
+            </div>
+          </div>
+
+          <div class="controls-card">
+            <div class="card-header">
+              <h3>Parameters (RK4, &Delta;t = 0.001 s)</h3>
+              <button type="button" class="btn btn-sm btn-outline" id="btnDownloadCsv">Download Data (CSV)</button>
+            </div>
+
+            <div class="sliders-grid">
+              <div class="slider-row">
+                <label for="sliderM1">Mass m<sub>1</sub> (kg) <span id="readoutM1" class="slider-val">1.0 kg</span></label>
+                <input type="range" id="sliderM1" min="0.5" max="5.0" step="0.1" value="1.0" />
+              </div>
+
+              <div class="slider-row">
+                <label for="sliderM2">Mass m<sub>2</sub> (kg) <span id="readoutM2" class="slider-val">1.0 kg</span></label>
+                <input type="range" id="sliderM2" min="0.5" max="5.0" step="0.1" value="1.0" />
+              </div>
+
+              <div class="slider-row">
+                <label for="sliderL1">Length L<sub>1</sub> (m) <span id="readoutL1" class="slider-val">1.0 m</span></label>
+                <input type="range" id="sliderL1" min="0.5" max="2.5" step="0.1" value="1.0" />
+              </div>
+
+              <div class="slider-row">
+                <label for="sliderL2">Length L<sub>2</sub> (m) <span id="readoutL2" class="slider-val">1.0 m</span></label>
+                <input type="range" id="sliderL2" min="0.5" max="2.5" step="0.1" value="1.0" />
+              </div>
+
+              <div class="slider-row">
+                <label for="sliderG">Gravity g (m/s&sup2;) <span id="readoutG" class="slider-val">9.81 m/s&sup2;</span></label>
+                <input type="range" id="sliderG" min="1.0" max="20.0" step="0.01" value="9.81" />
+              </div>
+
+              <div class="slider-row">
+                <label for="sliderTheta1">Initial &theta;<sub>1</sub> <span id="readoutTheta1" class="slider-val">10&deg; (0.175 rad)</span></label>
+                <input type="range" id="sliderTheta1" min="-180" max="180" step="1" value="10" />
+              </div>
+
+              <div class="slider-row">
+                <label for="sliderTheta2">Initial &theta;<sub>2</sub> <span id="readoutTheta2" class="slider-val">10&deg; (0.175 rad)</span></label>
+                <input type="range" id="sliderTheta2" min="-180" max="180" step="1" value="10" />
+              </div>
+
+              <div class="slider-row">
+                <label for="sliderOmega1">Initial &omega;<sub>1</sub> (rad/s) <span id="readoutOmega1" class="slider-val">0.0 rad/s</span></label>
+                <input type="range" id="sliderOmega1" min="-8" max="8" step="0.1" value="0.0" />
+              </div>
+
+              <div class="slider-row">
+                <label for="sliderOmega2">Initial &omega;<sub>2</sub> (rad/s) <span id="readoutOmega2" class="slider-val">0.0 rad/s</span></label>
+                <input type="range" id="sliderOmega2" min="-8" max="8" step="0.1" value="0.0" />
+              </div>
+
+              <div class="slider-row">
+                <label for="sliderSpeed">Simulation Speed <span id="readoutSpeed" class="slider-val">1.0x</span></label>
+                <input type="range" id="sliderSpeed" min="0.25" max="3.0" step="0.25" value="1.0" />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Export Bar for Graphs -->
+        <div class="plots-header-bar">
+          <h3>Live Phase Space &amp; Diagnostics Plots</h3>
+          <div class="export-buttons">
+            <button type="button" class="btn btn-outline" id="btnDownloadPng">Download Graphs (PNG)</button>
+            <button type="button" class="btn btn-outline" id="btnDownloadCsv2">Download Data (CSV)</button>
+          </div>
+        </div>
+
+        <!-- 6 Live Plots Grid -->
+        <div class="plots-grid">
+          <div class="plot-card">
+            <div class="plot-title">Phase Space: &theta;<sub>1</sub> vs &omega;<sub>1</sub></div>
+            <canvas id="plotPhase1" width="420" height="260"></canvas>
+          </div>
+
+          <div class="plot-card">
+            <div class="plot-title">Phase Space: &theta;<sub>2</sub> vs &omega;<sub>2</sub></div>
+            <canvas id="plotPhase2" width="420" height="260"></canvas>
+          </div>
+
+          <div class="plot-card">
+            <div class="plot-title">Configuration Space: &theta;<sub>1</sub> vs &theta;<sub>2</sub></div>
+            <canvas id="plotConfig" width="420" height="260"></canvas>
+          </div>
+
+          <div class="plot-card">
+            <div class="plot-title">Angles vs Time: &theta;<sub>1</sub>(t), &theta;<sub>2</sub>(t)</div>
+            <canvas id="plotAnglesTime" width="420" height="260"></canvas>
+          </div>
+
+          <div class="plot-card">
+            <div class="plot-title">Total Energy E(t) vs Time</div>
+            <canvas id="plotEnergy" width="420" height="260"></canvas>
+          </div>
+
+          <div class="plot-card">
+            <div class="plot-title">Log Separation ln(&delta;/&delta;<sub>0</sub>) vs Time &amp; &lambda;<sub>max</sub></div>
+            <canvas id="plotLyapunov" width="420" height="260"></canvas>
+          </div>
+        </div>
+      </section>
+
+      <!-- POSTTEST SECTION -->
+      <section class="tab-section" id="section-posttest" data-title="Posttest">
+        <h2 class="section-heading">Posttest</h2>
+        <p class="section-intro">Evaluate your understanding of double pendulum phase portraits, RK4 integration, and Lyapunov chaos metrics.</p>
+        <div id="posttestContainer"></div>
+      </section>
+
+      <!-- REFERENCES SECTION -->
+      <section class="tab-section" id="section-references" data-title="References">
+        <h2 class="section-heading">References</h2>
+        <ol class="references-list">
+          <li>
+            H. Goldstein, C. Poole, and J. Safko, <em>Classical Mechanics</em>, 3rd ed. (Addison-Wesley / Pearson, 2002) &mdash; Lagrangian formulation, generalized coordinates, and Hamiltonian phase space.
+          </li>
+          <li>
+            S. H. Strogatz, <em>Nonlinear Dynamics and Chaos: With Applications to Physics, Biology, Chemistry, and Engineering</em>, 2nd ed. (Westview Press / CRC Press, 2015) &mdash; Phase portraits, strange attractors, sensitivity to initial conditions, and Lyapunov exponents.
+          </li>
+          <li>
+            IIT Kanpur Virtual Labs (Format Reference):
+            <a href="https://fm-iitk.vlabs.ac.in/List%20of%20experiments.html" target="_blank" rel="noopener noreferrer">https://fm-iitk.vlabs.ac.in/List%20of%20experiments.html</a>
+          </li>
+        </ol>
+      </section>
+
+      <!-- FEEDBACK SECTION -->
+      <section class="tab-section" id="section-feedback" data-title="Feedback">
+        <h2 class="section-heading">Feedback</h2>
+        <p class="section-intro">Share your experience with this Virtual Lab experiment module.</p>
+
+        <form id="feedbackForm" class="feedback-form" novalidate>
+          <div class="form-row">
+            <label for="fbName">Full Name <span class="req">*</span></label>
+            <input type="text" id="fbName" name="name" placeholder="Enter your name" required />
+          </div>
+
+          <div class="form-row">
+            <label for="fbEmail">Roll No. / Email</label>
+            <input type="text" id="fbEmail" name="email" placeholder="e.g., 2507340130038 or name@example.com" />
+          </div>
+
+          <div class="form-row">
+            <label for="fbRating">Overall Experiment Rating <span class="req">*</span></label>
+            <select id="fbRating" name="rating" required>
+              <option value="">-- Select rating --</option>
+              <option value="5">5 - Excellent</option>
+              <option value="4">4 - Very Good</option>
+              <option value="3">3 - Good</option>
+              <option value="2">2 - Fair</option>
+              <option value="1">1 - Needs Improvement</option>
+            </select>
+          </div>
+
+          <div class="form-row">
+            <label for="fbComments">Observations / Suggestions <span class="req">*</span></label>
+            <textarea id="fbComments" name="comments" rows="4" placeholder="Write your feedback or observations about the simulation..." required></textarea>
+          </div>
+
+          <div id="fbError" class="form-error" role="alert" hidden></div>
+
+          <button type="submit" class="btn btn-primary">Submit Feedback</button>
+        </form>
+
+        <div id="fbThankYou" class="thank-you-box" hidden>
+          <h3>Thank You for Your Feedback!</h3>
+          <p id="fbThankYouMsg">Your response has been recorded locally for this session.</p>
+          <button type="button" class="btn btn-outline" id="btnResetFeedback">Submit Another Response</button>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Footer -->
+  <footer class="site-footer">
+    <div class="footer-inner">
+      Niharika Kannaujiya, Roll No. 2507340130038, B.Tech, Rajkiya Engineering College Banda (AKTU). Guide: Dr. Ashutosh Tiwari.
+    </div>
+  </footer>
+
+  <script src="js/physics.js"></script>
+  <script src="js/plots.js"></script>
+  <script src="js/quizzes.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
